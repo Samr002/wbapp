@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN Market</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        :root {
+            --tg-theme-bg-color: #ffffff;
+            --tg-theme-text-color: #000000;
+            --tg-theme-button-color: #007bff;
+            --tg-theme-button-text-color: #ffffff;
+            --tg-theme-secondary-bg-color: #f0f0f0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header p {
+            font-size: 16px;
+            margin-top: 5px;
+            color: #6c757d;
+        }
+
+        .plan-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .plan {
+            background-color: var(--tg-theme-secondary-bg-color);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: border-color 0.3s, transform 0.2s;
+        }
+
+        .plan:hover {
+            transform: scale(1.03);
+        }
+        
+        .plan.selected {
+            border-color: var(--tg-theme-button-color);
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+        }
+
+        .plan-title {
+            font-size: 18px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .plan-price {
+            font-weight: 700;
+        }
+
+        .plan-description {
+            font-size: 14px;
+            margin-top: 8px;
+            color: #6c757d;
+        }
+        
+        .main-button {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            width: calc(100% - 40px);
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            opacity: 0.5;
+            pointer-events: none; /* Disabled by default */
+        }
+        
+        .main-button.visible {
+            opacity: 1;
+            pointer-events: auto; /* Enabled when a plan is selected */
+        }
+
+    </style>
+    <!-- Telegram Web App script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+    <div class="header">
+        <h1>VPN Secure</h1>
+        <p>Welcome, <span id="user-name">User</span>! Select a plan to get started.</p>
+    </div>
+
+    <div class="plan-container">
+        <div class="plan" data-plan-id="monthly" data-price="5">
+            <div class="plan-title">
+                <span>1 Month Plan</span>
+                <span class="plan-price">$5</span>
+            </div>
+            <div class="plan-description">Great for trying out the service. Fast and secure.</div>
+        </div>
+        
+        <div class="plan" data-plan-id="quarterly" data-price="12">
+            <div class="plan-title">
+                <span>3 Month Plan</span>
+                <span class="plan-price">$12</span>
+            </div>
+            <div class="plan-description">Best value. Save 20% compared to monthly.</div>
+        </div>
+
+        <div class="plan" data-plan-id="yearly" data-price="40">
+            <div class="plan-title">
+                <span>1 Year Plan</span>
+                <span class="plan-price">$40</span>
+            </div>
+            <div class="plan-description">Maximum savings. A full year of privacy.</div>
+        </div>
+    </div>
+    
+    <button id="main-button" class="main-button">Proceed to Payment</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize the Telegram Web App
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+
+            // Display user's first name
+            const userNameEl = document.getElementById('user-name');
+            if (tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+                userNameEl.textContent = tg.initDataUnsafe.user.first_name;
+            }
+
+            // Handle plan selection
+            const plans = document.querySelectorAll('.plan');
+            const mainButton = document.getElementById('main-button');
+            let selectedPlan = null;
+
+            plans.forEach(plan => {
+                plan.addEventListener('click', () => {
+                    // Remove 'selected' class from all plans
+                    plans.forEach(p => p.classList.remove('selected'));
+                    // Add 'selected' class to the clicked plan
+                    plan.classList.add('selected');
+                    
+                    selectedPlan = {
+                        id: plan.dataset.planId,
+                        price: plan.dataset.price
+                    };
+                    
+                    // Show and enable the main button
+                    mainButton.classList.add('visible');
+                    mainButton.textContent = `Pay $${selectedPlan.price}`;
+                });
+            });
+
+            // Handle main button click
+            mainButton.addEventListener('click', () => {
+                if (selectedPlan) {
+                    // Send the selected plan data back to the bot
+                    // Your backend bot logic will receive this data
+                    tg.sendData(JSON.stringify(selectedPlan));
+                    
+                    // You can also close the Mini App after sending data
+                    // tg.close();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
